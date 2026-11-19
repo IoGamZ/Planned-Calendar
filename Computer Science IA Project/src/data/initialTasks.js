@@ -1,0 +1,40 @@
+/*remove when cloud storage is done*/
+
+export const initialTasks = [
+    {
+        id: "example-task-1",
+        title: "Example Task #1",
+        description: "Description of example task, should only hold up to 25 words.",
+        deadline: "2026-12-31",
+        deadlineLabel: "31 Dec 2026, 23:59",
+        duration: "02:00:00",
+        progress: 35,
+        requirement: "Review the biology notes",
+        severity: "Medium",
+        difficulty: "Moderate",
+    },
+    {
+        id: "example-task-2",
+        title: "Example Task #2",
+        description: "Description of example task, should only hold up to 25 words.",
+        deadline: "2026-12-30",
+        deadlineLabel: "30 Dec 2026, 23:59",
+        duration: "01:30:00",
+        progress: 60,
+        requirement: "Complete the practice questions",
+        severity: "High",
+        difficulty: "Challenging",
+    },
+    {
+        id: "example-task-3",
+        title: "Example Task #3",
+        description: "Description of example task, should only hold up to 25 words.",
+        deadline: "2026-12-29",
+        deadlineLabel: "29 Dec 2026, 23:59",
+        duration: "00:45:00",
+        progress: 10,
+        requirement: "Prepare the first draft",
+        severity: "Low",
+        difficulty: "Easy",
+    },
+];

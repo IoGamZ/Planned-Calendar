@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { GoogleLogin } from "@react-oauth/google"; //import google oauth
-import { GoogleDriveAccess } from "../components/GoogleDriveAccess.jsx";  //API scope of Drive Access from GoogleDriveAccess.jsx
+import { GoogleCloudAccess } from "../components/GoogleCloudAccess.jsx";
+import { exchangeGoogleCredential } from "../data/firebaseCloud.js";
 
 const decodeCredential = (credential) => { //recieve credentials(payload) similar to IGCSE payload theory:O
     try {
@@ -12,7 +13,6 @@ const decodeCredential = (credential) => { //recieve credentials(payload) simila
             .split("")
             .map((character) => `%${(`00${character.charCodeAt(0).toString(16)}`).slice(-2)}`)
             .join("") //three lines above makes those bytes into hexadecimal as a (percentage-encoded)
-            //percentage encoded is hexa with % infront and -, _, ., ~ are safe aswell... search it up if forget
         );
 
         return JSON.parse(decoded); //turn JSON file from decoded, into objects like "event.title"
@@ -21,35 +21,38 @@ const decodeCredential = (credential) => { //recieve credentials(payload) simila
     }//return null if fail so code doesnt breal
 };
 
-
 export function Authentication({ user, onComplete, onAuthenticated }) {
-    const [setLoginError] = useState("");//storing dynamic infomation
+    const [loginError, setLoginError] = useState("");
 
     const handleLogin = (credentialResponse) => {
         const profile = decodeCredential(credentialResponse.credential);
-        onAuthenticated?.(profile);
+        exchangeGoogleCredential(credentialResponse.credential)
+            .then((session) => onAuthenticated?.({
+                ...profile,
+                firebaseSession: { uid: session.localId, idToken: session.idToken },
+            }))
+            .catch((error) => setLoginError(error.message));
     };//when successful login, call in decodeCredential and decode then sent to oAuthentication(profile) only if exsist (? is for it).
 
     //when user not sign in
     if (!user) {
         //output login page
         return (
-            <main className="relative z-10 flex min-h-screen items-center justify-center px-4 py-12">
-                <section className="w-full max-w-md rounded-3xl border border-primary/20 bg-card/85 p-8 text-center shadow-xl backdrop-blur-sm sm:p-10">
-                    <p className="mt-6 text-sm font-semibold uppercase tracking-[0.25em] text-primary">
+            <main className="auth-main auth-main--centered">
+                <section className="auth-card">
+                    <p className="auth-label">
                         Planned Calendar
                     </p>
-                    <h1 className="mt-4 text-4xl font-bold text-foreground">Log in</h1>
-                    <p className="mt-3 text-foreground/70">
+                    <h1 className="auth-title">Log in</h1>
+                    <p className="auth-copy">
                         Sign in with Google to access your calendar.
                     </p>
 
-                    <div className="mt-8 flex flex-col items-center gap-3">
+                    <div className="auth-login">
                         <GoogleLogin
                             onSuccess={handleLogin}
                             onError={() => setLoginError("Google sign-in failed. Please try again.")}
                             useOneTap
-                           
                             //Oauth button design
                             theme="outline"
                             size="large"
@@ -58,8 +61,9 @@ export function Authentication({ user, onComplete, onAuthenticated }) {
                             width="260"
                         />
                     </div>
+                    {loginError && <p className="drive-error">{loginError}</p>}
 
-                    <p className="mt-8 text-xs text-foreground/55">
+                    <p className="auth-footer">
                         
                     </p> 
                 </section>
@@ -69,19 +73,19 @@ export function Authentication({ user, onComplete, onAuthenticated }) {
 
     //if user is sign in
     return (
-        <main className="relative z-10">
-            <section className="container -mt-24 pb-12">
-                <div className="flex items-center gap-3 rounded-2xl border border-primary/20 bg-card/80 p-4 shadow-lg backdrop-blur-sm">
+        <main className="auth-main">
+            <section className="container signed-in-section">
+                <div className="signed-in-card">
                     {user.picture && (
                         //show their pfp (&&) means only if it exsist, user.email show email
-                        <img className="h-10 w-10 rounded-full" src={user.picture} alt="" />
+                        <img className="profile-image" src={user.picture} alt="" />
                     )}
-                    <div className="min-w-0">
-                        <p className="text-xs uppercase tracking-[0.18em] text-primary">Signed in as</p>
-                        <span className="block truncate text-sm font-medium">{user.email}</span>
+                    <div className="profile-details">
+                        <p className="profile-label">Signed in as</p>
+                        <span className="profile-email">{user.email}</span>
                     </div>
                 </div>
-                <GoogleDriveAccess onConnected={() => onComplete?.()} />
+                <GoogleCloudAccess firebaseSession={user.firebaseSession} onConnected={onComplete} />
             </section>
         </main>
     );

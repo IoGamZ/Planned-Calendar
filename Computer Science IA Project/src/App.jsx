@@ -6,14 +6,14 @@ import { Authentication } from "./pages/Authentication.jsx";
 import { Navbar } from "./components/Navbar.jsx";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 
-const GOOGLE_CLIENT_ID = "4114665443-h9kp58627tmo4s81hb7drsfbm96stlpt.apps.googleusercontent.com";
+const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 
 //function to call navbar at the top of the screen (this usually overlapped with the main body but applied gap at the top of main body)
 function WebsiteLayout({ showNavbar }) {
   return (
-    <div className="min-h-screen overflow-x-hidden">
+    <div className="app-shell">
       {showNavbar && <Navbar />}
-      <main className="relative z-20">
+      <main className="app-main">
         <Outlet/>
       </main>
     </div>
@@ -23,10 +23,16 @@ function WebsiteLayout({ showNavbar }) {
 function App() {
   const [user, setUser] = useState(null)
   const [isCalendarOpen, setIsCalendarOpen] = useState(false)
+  const [calendarData, setCalendarData] = useState(null)
 
   const handleAuthenticated = (profile) => {
     setUser(profile)
     setIsCalendarOpen(false)
+  }
+
+  const handleCloudConnected = (connection) => {
+    setCalendarData(connection)
+    setIsCalendarOpen(true)
   }
 
   return (
@@ -40,11 +46,11 @@ function App() {
                 !user ? (
                   <Authentication onAuthenticated={handleAuthenticated} />
                 ) : isCalendarOpen ? (
-                  <Home />
+                    <Home calendarData={calendarData} />
                 ) : (
                   <Authentication
                     user={user}
-                    onComplete={() => setIsCalendarOpen(true)}
+                    onComplete={handleCloudConnected}
                   />
                 )
               }
@@ -55,11 +61,11 @@ function App() {
                 !user ? (
                   <Authentication onAuthenticated={handleAuthenticated} />
                 ) : isCalendarOpen ? (
-                  <TaskList />
+                    <TaskList calendarData={calendarData} />
                 ) : (
                   <Authentication
                     user={user}
-                    onComplete={() => setIsCalendarOpen(true)}
+                    onComplete={handleCloudConnected}
                   />
                 )
               }
