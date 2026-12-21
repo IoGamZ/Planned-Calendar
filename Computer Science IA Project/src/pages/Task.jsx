@@ -5,11 +5,46 @@ import { savePlannerData } from "../data/firebaseCloud.js";
 const BASE_TASK = {
     title: "",
     description: "",
-    deadline: "",
-    duration: "",
+    deadlineDay: "",
+    deadlineMonth: "",
+    deadlineYear: "",
+    durationMinutes: "",
     requirement: "",
     severity: "Medium",
     difficulty: "Moderate",
+};
+
+const getDurationParts = (duration = "") => {
+    const parts = String(duration).split(":").map(Number);
+    if (parts.some(Number.isNaN)) return { hours: "", minutes: "" };
+
+    if (parts.length === 3) {
+        return {
+            hours: String(parts[0]),
+            minutes: String(parts[1]).padStart(2, "0"),
+        };
+    }
+
+    if (parts.length === 2) {
+        return {
+            hours: String(parts[0]),
+            minutes: String(parts[1]).padStart(2, "0"),
+        };
+    }
+
+    if (parts.length === 1 && parts[0] >= 0) {
+        return { 
+            hours: String(Math.floor(parts[0] / 60)), 
+            minutes: String(parts[0] % 60).padStart(2, "0") 
+        }
+    ;}
+    return { hours: "", minutes: "" };
+};
+
+const formatDuration = (duration) => {
+    const { hours, minutes } = getDurationParts(duration);
+    if (!hours && !minutes) return "Not set";
+    return `${hours} hr ${minutes} min`;
 };
 
 function TaskList({ calendarData }) {
@@ -19,8 +54,11 @@ function TaskList({ calendarData }) {
     const [filter, setFilter] = useState("all");
 
     const visibleTasks = tasks.filter((task) => {
-        if (filter === "high") return task.severity === "High";
-        if (filter === "incomplete") return task.progress < 100;
+        if (filter === "high") 
+            return task.severity === "High";
+        if (filter === "incomplete") 
+            return task.progress < 100;
+        
         return true;
     });
 
@@ -29,15 +67,52 @@ function TaskList({ calendarData }) {
         setTaskDraft((current) => ({ ...current, [name]: value }));
     };
 
+    const updateTaskProgress = (event) => {
+        const progress = Number(event.target.value);
+        const nextTasks = tasks.map((task) =>
+            task.id === selectedTask.id ? { ...task, progress } : task,
+        );
+
+        setTasks(nextTasks);
+        setSelectedTask((current) => ({ ...current, progress }));
+        if (calendarData?.firebaseSession) {
+            savePlannerData(calendarData.firebaseSession.idToken, calendarData.firebaseSession.uid, {
+                tasks: nextTasks,
+            }).catch((error) => console.error("Tasks could not be saved to Google Cloud.", error));
+        }
+    };
+
     const addTask = (event) => {
         event.preventDefault();
         if (!taskDraft.title.trim()) return;
 
+        const day = Number(taskDraft.deadlineDay);
+        const month = Number(taskDraft.deadlineMonth);
+        const year = Number(taskDraft.deadlineYear);
+        const deadlineDate = new Date(year, month - 1, day);
+        const hasValidDeadline = taskDraft.deadlineDay && taskDraft.deadlineMonth && taskDraft.deadlineYear
+            && deadlineDate.getFullYear() === year
+            && deadlineDate.getMonth() === month - 1
+            && deadlineDate.getDate() === day;
+        const deadline = hasValidDeadline
+            ? `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`
+            : "";
+        const minutes = Number(taskDraft.durationMinutes) || 0;
+        if (minutes < 0) return;
+        const hours = Math.floor(minutes / 60);
+        const remainingMinutes = minutes % 60;
+        const duration = minutes ? `${String(hours).padStart(2, "0")}:${String(remainingMinutes).padStart(2, "0")}` : "";
+
         const newTask = {
-            ...taskDraft,
+            id: crypto.randomUUID(),
             title: taskDraft.title.trim(),
             description: taskDraft.description.trim(),
-            deadlineLabel: taskDraft.deadline || "No deadline set",
+            duration: duration,
+            requirement: taskDraft.requirement,
+            severity: taskDraft.severity,
+            difficulty: taskDraft.difficulty,
+            deadline,
+            deadlineLabel: hasValidDeadline ? `${String(day).padStart(2, "0")}/${String(month).padStart(2, "0")}/${year}` : "No deadline set",
             progress: 0,
         };
 
@@ -109,13 +184,17 @@ function TaskList({ calendarData }) {
                             <textarea name="description" value={taskDraft.description} onChange={updateDraft} placeholder="Description" rows="4" />
                         </label>
                         <div className="task-form-grid">
-                            <label className="task-form-field">
+                            <div className="task-form-field task-date-field">
                                 <span>Deadline</span>
-                                <input name="deadline" type="date" value={taskDraft.deadline} onChange={updateDraft} />
-                            </label>
+                                <div className="task-date-box">
+                                    <input name="deadlineDay" type="number" min="1" max="31" step="1" value={taskDraft.deadlineDay} onChange={updateDraft} placeholder="Day" aria-label="Day" />
+                                    <input name="deadlineMonth" type="number" min="1" max="12" step="1" value={taskDraft.deadlineMonth} onChange={updateDraft} placeholder="Month" aria-label="Month" />
+                                    <input name="deadlineYear" type="number" min="2020" max="2100" step="1" value={taskDraft.deadlineYear} onChange={updateDraft} placeholder="Year" aria-label="Year" />
+                                </div>
+                            </div>
                             <label className="task-form-field">
-                                <span>Duration</span>
-                                <input name="duration" type="time" value={taskDraft.duration} onChange={updateDraft} />
+                                <span>Duration [Minutes]</span>
+                                <input name="durationMinutes" type="number" min="0" step="1" value={taskDraft.durationMinutes} onChange={updateDraft} placeholder="Minutes" />
                             </label>
                             <label className="task-form-field">
                                 <span>Severity</span>
@@ -156,11 +235,24 @@ function TaskList({ calendarData }) {
                                 <span className="task-modal-label">Deadline</span>
                                 <strong>{selectedTask.deadlineLabel}</strong>
                                 <span className="task-modal-label">Duration</span>
-                                <strong>{selectedTask.duration || "Not set"}</strong>
+                                <strong>{formatDuration(selectedTask.duration)}</strong>
                             </div>
                             <div className="task-modal-detail-group">
                                 <span className="task-modal-label">Progress</span>
-                                <div className="task-progress"><span style={{ width: `${selectedTask.progress}%` }} /></div>
+                                <label className="task-range-field">
+                                    <input
+                                        className="task-progress-slider"
+                                        type="range"
+                                        min="0"
+                                        max="100"
+                                        step="1"
+                                        value={selectedTask.progress ?? 0}
+                                        onChange={updateTaskProgress}
+                                        aria-label={`Progress for ${selectedTask.title}`}
+                                    />
+                                    <span className="task-range-labels"><span>0%</span><span>100%</span></span>
+                                    <span className="task-progress-value">{selectedTask.progress ?? 0}% completion</span>
+                                </label>
                                 <span className="task-modal-label">Requirement</span>
                                 <strong>{selectedTask.requirement || "No requirement set"}</strong>
                             </div>

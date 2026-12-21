@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/daygrid";
-import timeGridPlugin from "@fullcalendar/timegrid";
+import timeGridPlugin from "@fullcalendar/timegrid"; //Using Fullcalendar 
 import interactionPlugin from "@fullcalendar/interaction";
 import { initialEvents } from "../data/calendarEvents.js";
 import { initialTasks } from "../data/initialTasks.js";
-import { savePlannerData } from "../data/firebaseCloud.js";
+import { savePlannerData } from "../data/firebaseCloud.js"; //Import for cloud storage possibly via JSON file
 
+//Setting constant for ranking system
 const SEVERITY_RANK = { High: 3, Medium: 2, Low: 1 };
 const DIFFICULTY_RANK = { Challenging: 3, Moderate: 2, Easy: 1 };
+const getDifficultyRank = (difficulty) => typeof difficulty === "number" ? difficulty : DIFFICULTY_RANK[difficulty] || 0;
 
 const durationToMinutes = (duration = "") => {
     const parts = duration.split(":").map(Number);
@@ -40,7 +42,7 @@ const getRecommendations = (start, events, tasks) => {
         .filter((task) => task.durationMinutes <= availableMinutes)
         .sort((a, b) =>
             (SEVERITY_RANK[b.severity] || 0) - (SEVERITY_RANK[a.severity] || 0)
-            || (DIFFICULTY_RANK[b.difficulty] || 0) - (DIFFICULTY_RANK[a.difficulty] || 0),
+            || getDifficultyRank(b.difficulty) - getDifficultyRank(a.difficulty),
         );
 
     return { availableMinutes, recommendations };
@@ -102,10 +104,11 @@ function CalendarPage({ initialEvents: savedEvents, tasks: savedTasks, firebaseS
     return (
         <section className="calendar-shell">
             <FullCalendar
+            //FullCalendar Configuration
                 className="calendar-container"
                 plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
                 initialView="timeGridWeek" 
-                initialDate="2026-11-17"
+                initialDate={new Date()}
                 headerToolbar={
                     { 
                         left: "prev,next today", 

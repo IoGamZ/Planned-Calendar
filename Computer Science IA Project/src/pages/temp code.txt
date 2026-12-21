@@ -18,3 +18,8 @@ console.log(fileId)
 const text = DriveApp.getFileById(fileId).getBlob().getDataAsString(); 
 const array = JSON.parse(text);
 console.log(array)
+
+
+---
+
+

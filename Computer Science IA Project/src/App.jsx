@@ -55,8 +55,7 @@ function App() {
                 )
               }
             />
-            <Route
-              path="/tasks"
+            <Route path="/tasks"
               element={
                 !user ? (
                   <Authentication onAuthenticated={handleAuthenticated} />

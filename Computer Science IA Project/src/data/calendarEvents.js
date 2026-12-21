@@ -1,3 +1,4 @@
+//Initial Events :), Remove when cloudstorage is compelte
 export const initialEvents = [
     {
         id: "1",
@@ -11,6 +12,6 @@ export const initialEvents = [
         title: "Test",
         start: "2026-11-18T10:30:00",
         end: "2026-11-18T13:00:00",
-        extendedProps: { description: "KK is sitting next to me" },
+        extendedProps: { description: "Test description" },
     },
 ];

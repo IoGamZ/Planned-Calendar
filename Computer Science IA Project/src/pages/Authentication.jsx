@@ -85,7 +85,7 @@ export function Authentication({ user, onComplete, onAuthenticated }) {
                         <span className="profile-email">{user.email}</span>
                     </div>
                 </div>
-                <GoogleCloudAccess firebaseSession={user.firebaseSession} onConnected={onComplete} />
+                <GoogleCloudAccess firebaseSession={user.firebaseSession} onConnected={onComplete} /*When onConnected condition is complete, route user to CloudAccess*//>  
             </section>
         </main>
     );

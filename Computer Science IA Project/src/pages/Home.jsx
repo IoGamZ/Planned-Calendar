@@ -1,7 +1,7 @@
 import CalendarPage from "../components/CalendarPage.jsx";
 import { useState, useEffect } from "react";
 
-
+//example pre-set tasks, cap locks for actual task array!
 const TASKS = [
     {
         id: 1,
@@ -26,6 +26,7 @@ const TASKS = [
     },
 ];
 
+//Constant for calculating deadline time. Return if passed, and output in days, hours, minutes and seconds
 const calculateTimeLeft = (deadline) => {
     const difference = deadline - Date.now();
 
@@ -41,9 +42,11 @@ const calculateTimeLeft = (deadline) => {
     };
 };
 
+//constant on outputing deadline time
 const formatTimeLeft = ({ days, hours, minutes, seconds }) =>
     `${days}d ${String(hours).padStart(2, "0")}h ${String(minutes).padStart(2, "0")}m ${String(seconds).padStart(2, "0")}s`;
 
+//home function (main)
 function Home({ calendarData }) {
     const [timeLeft, setTimeLeft] = useState(() =>
         Object.fromEntries(
@@ -76,7 +79,7 @@ function Home({ calendarData }) {
                     <p className="section-heading">
                         -   Upcoming Events   -
                     </p>
-                    {TASKS.map((task, index) => (
+                    {TASKS.map((task, index) => ( //Loop through TASKS array and outputing the html code below as many time as the loop
                         <div key={task.id}>
                             <section className="upcoming-task">
                                 <div className="task-row">
@@ -100,7 +103,7 @@ function Home({ calendarData }) {
                                     </div>
                                 </div>
                             </section>
-                            {index < TASKS.length - 1 && (
+                            {index < TASKS.length - 1 && (//Create a horizontal line below. UNLESS it's the last task  
                                 <hr className="task-divider" />
                             )}
                         </div>
@@ -111,6 +114,7 @@ function Home({ calendarData }) {
                         initialEvents={calendarData?.events}
                         tasks={calendarData?.tasks}
                         firebaseSession={calendarData?.firebaseSession}
+                        //Passing task, events and firebase session into the calendarpage.
                     />
                 </section>
             </div>

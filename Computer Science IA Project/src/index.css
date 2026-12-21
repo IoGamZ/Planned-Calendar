@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+/*ALOT of color and graphical configuration :-) */
+
 @theme {
   --color-border: var(--border);
   --color-background: var(--background);
@@ -298,9 +300,32 @@
 
 
 
-.home-page, .task-page { height: 100vh; overflow: hidden; margin-top: 1.5rem; padding-top: 1.5rem; padding-bottom: 1.5rem; }
-.home-grid { display: grid; height: 100%; min-height: 0; grid-template-columns: minmax(250px, .85fr) minmax(0, 2fr); align-items: start; gap: .25rem; }
-.task-grid { display: grid; height: 100%; min-height: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 1rem; }
+.home-page, .task-page { 
+  height: 100vh; 
+  overflow: hidden; 
+  margin-top: 1.5rem; 
+  padding-top: 1.5rem; 
+  padding-bottom: 1.5rem; 
+}
+
+.home-grid { 
+  display: grid;
+  height: 100%; 
+  min-height: 0;
+  grid-template-columns: minmax(250px, .85fr) minmax(0, 2fr); 
+  align-items: start; 
+  gap: .25rem; 
+}
+
+.task-grid { 
+  display: grid; 
+  height: 100%; 
+  min-height: 0;
+   grid-template-columns: repeat(2, minmax(0, 1fr)); 
+   align-items: start; 
+   gap: 1rem; 
+  }
+  
 .section-heading { font-size: 1.25rem; line-height: 1.75rem; font-weight: 700; letter-spacing: .25em; color: var(--primary); }
 .task-column { min-height: 0; padding-top: .5rem; }
 .upcoming-task { margin-top: .25rem; padding: 1rem; text-align: left; }
@@ -363,8 +388,6 @@
 .task-modal-detail-group + .task-modal-detail-group { border-left: 2px solid #64748b; padding-left: 2rem; }
 .task-modal-label { margin-top: .4rem; font-size: 1rem; }
 .task-modal-detail-group strong { font-size: 1rem; }
-.task-progress { height: 1rem; overflow: hidden; border-radius: 9999px; background: #cbd5e1; }
-.task-progress span { display: block; height: 100%; border-radius: inherit; background: #475569; }
 .task-modal-tags { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.5rem; }
 .task-modal-tags span { border: 1px solid #94a3b8; border-radius: 9999px; padding: .35rem .65rem; font-size: .8rem; font-weight: 600; }
 
@@ -463,3 +486,22 @@
 .task-form-field input::placeholder, .task-form-field textarea::placeholder { color: inherit; opacity: .6; }
 .task-add-button { position: static; display: inline-block; width: auto; height: auto; border: 0; border-radius: 9999px; background: var(--primary); padding: .7rem 1.25rem; color: var(--primary-foreground); font-size: .9rem; }
 .task-add-button::before { content: none; }
+
+/* Keep the page fixed while allowing only the task list/form areas to scroll. */
+.task-page { height: calc(100vh - 1.5rem); min-height: 0; overflow: hidden; }
+.task-workspace { height: 100%; min-height: 0; }
+.task-list-column, .task-add-column { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.task-scroll-box { flex: 1 1 auto; height: auto; min-height: 0; }
+.task-add-column .task-form { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.task-add-button { position: sticky; bottom: 0; z-index: 1; }
+.task-date-field { min-width: 0; }
+.task-date-box { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: hidden; border: 1px solid #94a3b8; border-radius: .5rem; background: var(--card); }
+.task-date-box input { min-width: 0; border: 0; border-radius: 0; background: transparent; color: var(--foreground); }
+.task-date-box input + input { border-left: 1px solid #cbd5e1; }
+
+.task-range-field { gap: .5rem; }
+.task-range-field input[type="range"], .task-progress-slider { width: 100%; accent-color: var(--primary); cursor: pointer; }
+.task-range-labels { display: flex; justify-content: space-between; color: color-mix(in srgb, var(--foreground) 65%, transparent); font-size: .7rem; font-weight: 400; }
+.task-progress-slider { margin-top: .35rem; }
+.task-progress-value { color: color-mix(in srgb, var(--foreground) 70%, transparent); font-size: .8rem; }
+

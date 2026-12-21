@@ -2,3 +2,4 @@
 export const NotFound = () => {
     return <div> NotFound</div>;
 };
+//SHouldnt happen tho. ;-;
